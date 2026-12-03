@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { DeckForm } from '../components/DeckForm';
-import { Button, CatMascot, Header, Icon, IconButton, ProgressBar } from '../components/ui';
+import { Button, CatMascot, Header, Icon, IconButton } from '../components/ui';
 import { createDeck, db } from '../lib/db';
 import { useI18n } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
@@ -132,14 +132,13 @@ export function Home() {
             <ul className="grid grid-cols-1 gap-2.5">
               {deckEntries.map(({ deck: d, stats: s }) => {
                 const isDone = s.total > 0 && s.due === 0;
-                const pct = Math.round(s.progress * 100);
                 return (
                   <li key={d.id}>
                     <a
                       href={href({ name: 'deck', deckId: d.id })}
                       className="block w-full rounded-card border border-outline-variant bg-surface-card p-4 transition-colors duration-150 ease-out hover:border-primary hover:bg-surface-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span
                             className={`flex size-9 shrink-0 items-center justify-center rounded-control ${
@@ -150,7 +149,12 @@ export function Home() {
                           >
                             {isDone ? <Icon.CheckCircle className="size-5" /> : <Icon.Layers className="size-5" />}
                           </span>
-                          <h3 className="truncate text-base font-bold text-on-surface">{d.name}</h3>
+                          <div className="min-w-0">
+                            <h3 className="truncate text-base font-bold text-on-surface">{d.name}</h3>
+                            <span className="text-xs text-on-surface-variant tabular-nums">
+                              {s.total} {s.total === 1 ? t.cardSingular : t.cards}
+                            </span>
+                          </div>
                         </div>
 
                         {s.due > 0 ? (
@@ -162,22 +166,6 @@ export function Home() {
                             {t.done}
                           </span>
                         ) : null}
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <ProgressBar
-                          value={s.progress}
-                          color={isDone ? 'var(--color-tertiary)' : d.color}
-                          className={isPink ? 'h-2' : 'h-1.5'}
-                        />
-                        <div className="flex items-center justify-between text-on-surface-variant">
-                          <span className="text-sm tabular-nums">
-                            {s.total} {s.total === 1 ? t.cardSingular : t.cards}
-                          </span>
-                          <span className="text-xs font-semibold tabular-nums">
-                            {pct}% {t.learned}
-                          </span>
-                        </div>
                       </div>
                     </a>
                   </li>

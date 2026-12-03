@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { DeckForm } from '../components/DeckForm';
 import { PdfExportDialog } from '../components/PdfExportDialog';
-import { Button, CatMascot, Header, Icon, IconButton, ProgressBar, Toggle } from '../components/ui';
+import { Button, CatMascot, Header, Icon, IconButton, Toggle } from '../components/ui';
 import { shareOrDownloadBackup } from '../lib/backup';
 import { type Card, db, deleteDeck, resetDeckProgress } from '../lib/db';
 import { useI18n } from '../lib/i18n';
@@ -124,10 +124,6 @@ export function DeckView({ deckId }: { deckId: string }) {
             <Stat value={s.total} label={t.cards} />
             <Stat value={s.due} label={t.due} />
             <Stat value={s.mastered} label={t.mastered} />
-          </div>
-          <div className="flex items-center gap-3 text-sm text-on-surface-variant">
-            <ProgressBar value={s.progress} color={deck.color} />
-            <span className="font-mono text-xs font-semibold tabular-nums">{Math.round(s.progress * 100)}%</span>
           </div>
 
           <div className="grid grid-cols-3 gap-1 rounded-control bg-surface-container p-1">
