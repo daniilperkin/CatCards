@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY, isMastered, MINUTE, newSrs, review } from './srs';
+import { DAY, isMastered, isUnknown, MINUTE, newSrs, review } from './srs';
 
 const NOW = 1_700_000_000_000;
 
@@ -42,6 +42,12 @@ describe('srs', () => {
     expect(s.ease).toBeLessThan(ease);
     expect(s.lapses).toBe(1);
     expect(s.last).toBe('dontKnow');
+    expect(isUnknown(s)).toBe(true);
+  });
+
+  it('isUnknown handles legacy/4-grade again', () => {
+    expect(isUnknown({ ...newSrs(), last: 'again' })).toBe(true);
+    expect(isUnknown({ ...newSrs(), last: 'know' })).toBe(false);
   });
 
   it('ease never drops below 1.3', () => {

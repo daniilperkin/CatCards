@@ -60,7 +60,7 @@ export function DeckView({ deckId }: { deckId: string }) {
           </>
         }
       />
-      <main className="safe-bottom flex-1 space-y-4 px-4 pb-24">
+      <main className="safe-bottom flex-1 space-y-4 px-4 pt-4 pb-24">
         {editing && (
           <div className="space-y-2">
             <DeckForm
@@ -119,30 +119,30 @@ export function DeckView({ deckId }: { deckId: string }) {
           </div>
         )}
 
-        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
+        <section className="space-y-3 rounded-card border border-outline-variant bg-surface-card p-4 shadow-sm">
           <div className="grid grid-cols-3 text-center">
             <Stat value={s.total} label={t.cards} />
             <Stat value={s.due} label={t.due} />
             <Stat value={s.mastered} label={t.mastered} />
           </div>
-          <div className="flex items-center gap-3 text-sm text-zinc-500">
+          <div className="flex items-center gap-3 text-sm text-on-surface-variant">
             <ProgressBar value={s.progress} color={deck.color} />
-            <span className="tabular-nums">{Math.round(s.progress * 100)}%</span>
+            <span className="font-mono text-xs font-semibold tabular-nums">{Math.round(s.progress * 100)}%</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-pink-50/80 p-1 dark:bg-[#191118]">
+          <div className="grid grid-cols-3 gap-1 rounded-control bg-surface-container p-1">
             {modes.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 aria-pressed={mode === m.id}
                 onClick={() => setMode(m.id)}
-                className={`min-h-11 rounded-lg px-1 text-sm leading-tight font-medium transition ${
-                  mode === m.id ? 'bg-white shadow-sm dark:bg-[#352232]' : 'text-zinc-500'
+                className={`min-h-11 rounded-control-sm px-1 text-sm leading-tight font-semibold transition ${
+                  mode === m.id ? 'bg-surface-card text-on-surface shadow-sm' : 'text-on-surface-variant'
                 }`}
               >
                 {m.label}
-                <span className="block text-xs opacity-70">{m.count}</span>
+                <span className="block font-mono text-xs opacity-75">{m.count}</span>
               </button>
             ))}
           </div>
@@ -154,30 +154,30 @@ export function DeckView({ deckId }: { deckId: string }) {
             disabled={!studyCount}
             onClick={() => navigate({ name: 'study', deckId, mode, shuffle, reverse })}
           >
-            <Icon.Paw className="size-5" />
+            <Icon.Play className="size-5" />
             {studyCount ? `${t.start} (${studyCount})` : t.noCardsToStudy}
           </Button>
         </section>
 
-        <h2 className="pt-2 text-sm font-semibold tracking-wide text-zinc-500 uppercase">
+        <h2 className="px-1 pt-2 text-xs font-semibold tracking-wider text-on-surface-variant uppercase">
           {t.cards} ({cards.length})
         </h2>
         {cards.length > 0 && (
           <div className="relative">
-            <Icon.Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-zinc-400" />
+            <Icon.Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-on-surface-variant" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchCards}
               aria-label={t.searchCards}
-              className="h-11 w-full rounded-xl bg-white pr-10 pl-10 text-base shadow-sm ring-1 ring-pink-200/80 outline-none focus:ring-2 focus:ring-accent dark:bg-[#261a24] dark:ring-pink-900/50"
+              className="h-11 w-full rounded-control border border-outline-variant bg-surface-card pr-10 pl-10 text-base text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
             />
             {query && (
               <IconButton
                 label={t.cancel}
                 onClick={() => setQuery('')}
-                className="absolute top-1/2 right-1 size-9 -translate-y-1/2"
+                className="absolute top-1/2 right-1 size-9 -translate-y-1/2 bg-transparent hover:bg-surface-high"
               >
                 <Icon.X className="size-4" />
               </IconButton>
@@ -185,13 +185,13 @@ export function DeckView({ deckId }: { deckId: string }) {
           </div>
         )}
         {cards.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-pink-300 bg-white/60 p-6 text-center text-zinc-500 dark:border-pink-900/60 dark:bg-[#261a24]/60">
-            <CatMascot mood="curious" className="mb-2 size-24" />
-            <p>{t.noCards}</p>
+          <div className="rounded-card-xl border border-dashed border-outline-variant bg-surface-card p-6 text-center text-on-surface-variant">
+            <CatMascot mood="curious" className="mb-3 size-24" />
+            <p className="text-sm">{t.noCards}</p>
           </div>
         )}
         {cards.length > 0 && visibleCards.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-pink-300 p-8 text-center text-zinc-500 dark:border-pink-900/60">
+          <p className="rounded-card-xl border border-dashed border-outline-variant bg-surface-card p-8 text-center text-sm text-on-surface-variant">
             {t.noSearchResults}
           </p>
         )}
@@ -202,11 +202,11 @@ export function DeckView({ deckId }: { deckId: string }) {
         </ul>
       </main>
 
-      <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 mx-auto flex max-w-xl justify-end px-4">
+      <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl justify-end px-4 pb-2">
         <a
           href={href({ name: 'card', deckId, cardId: null })}
           aria-label={t.newCard}
-          className="pointer-events-auto grid size-14 place-items-center rounded-full bg-accent text-white shadow-lg shadow-pink-500/30 hover:bg-accent-strong"
+          className="pointer-events-auto grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-lg transition-transform duration-150 ease-out hover:bg-primary-container active:scale-95"
         >
           <Icon.Plus className="size-7" />
         </a>
@@ -226,8 +226,8 @@ export function DeckView({ deckId }: { deckId: string }) {
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      <div className="text-xs text-zinc-500">{label}</div>
+      <div className="text-2xl font-bold text-on-surface tabular-nums">{value}</div>
+      <div className="text-xs text-on-surface-variant">{label}</div>
     </div>
   );
 }
@@ -238,16 +238,18 @@ function CardThumb({ card }: { card: Card }) {
     <li>
       <a
         href={href({ name: 'card', deckId: card.deckId, cardId: card.id })}
-        className="flex aspect-[3/4] flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50"
+        className="flex aspect-[3/4] flex-col overflow-hidden rounded-card border border-outline-variant bg-surface-card transition-colors duration-150 hover:border-primary"
       >
         {url ? (
           <img src={url} alt="" className="min-h-0 flex-1 object-cover" loading="lazy" />
         ) : (
-          <div className="flex min-h-0 flex-1 items-center justify-center p-3 text-center font-medium break-words">
+          <div className="flex min-h-0 flex-1 items-center justify-center p-3 text-center font-semibold text-on-surface break-words">
             <span className="line-clamp-5">{card.frontText}</span>
           </div>
         )}
-        {url && card.frontText && <div className="truncate px-2 py-1.5 text-sm">{card.frontText}</div>}
+        {url && card.frontText && (
+          <div className="truncate px-2.5 py-1.5 text-sm text-on-surface">{card.frontText}</div>
+        )}
       </a>
     </li>
   );

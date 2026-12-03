@@ -336,7 +336,7 @@ export function ImageCropper({
       </div>
 
       {/* Bottom controls */}
-      <footer className="safe-bottom border-t border-white/10 bg-[#191118]/90 px-4 pt-3 backdrop-blur-md">
+      <footer className="safe-bottom border-t border-white/10 bg-[#11131B]/90 px-4 pt-3 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-xl items-center gap-2">
           <IconButton
             label={t.rotatePhoto}
@@ -346,7 +346,7 @@ export function ImageCropper({
               setRotation((r) => nextRotationCW(r));
               setCrop((c) => rotateCropCW(c));
             }}
-            className="bg-white/10 text-white hover:bg-white/20 disabled:opacity-35 dark:text-white"
+            className="bg-white/10 text-white hover:bg-white/20"
           >
             <Icon.RotateCw className="size-5" />
           </IconButton>
@@ -357,7 +357,7 @@ export function ImageCropper({
               setCrop(FULL_CROP);
               setRotation(0);
             }}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 font-medium text-pink-100 transition hover:bg-white/10 disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center rounded-control px-4 text-sm font-semibold text-white/90 transition hover:bg-white/10 disabled:opacity-40"
           >
             {t.resetCrop}
           </button>

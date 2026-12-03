@@ -74,12 +74,12 @@ export function PdfExportDialog({
         role="dialog"
         aria-modal="true"
         aria-label={t.exportPdf}
-        className="safe-bottom relative z-10 w-full max-w-md space-y-4 rounded-t-3xl bg-white p-5 shadow-2xl ring-1 ring-pink-200/80 sm:rounded-3xl dark:bg-[#261a24] dark:ring-pink-900/60"
+        className="safe-bottom relative z-10 w-full max-w-md space-y-4 rounded-t-card-xl border border-outline-variant bg-surface-card p-5 shadow-2xl sm:rounded-card-xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold">{t.exportPdf}</h2>
-            <p className="truncate text-sm text-zinc-500">
+            <h2 className="text-lg font-bold text-on-surface">{t.exportPdf}</h2>
+            <p className="truncate text-sm text-on-surface-variant">
               {deckName} · {cardCount} {t.cards}
             </p>
           </div>
@@ -98,23 +98,23 @@ export function PdfExportDialog({
                 aria-pressed={active}
                 disabled={exporting}
                 onClick={() => setLayout(opt.id)}
-                className={`flex w-full items-center gap-3.5 rounded-2xl p-3.5 text-left transition ${
+                className={`flex w-full items-center gap-3.5 rounded-card p-3.5 text-left transition ${
                   active
-                    ? 'bg-pink-50/90 ring-2 ring-accent dark:bg-pink-950/40'
-                    : 'bg-zinc-50/80 ring-1 ring-pink-200/70 hover:bg-pink-50/50 dark:bg-[#191118] dark:ring-pink-900/50 dark:hover:bg-pink-950/25'
+                    ? 'border-2 border-primary bg-secondary-container text-on-secondary-container'
+                    : 'border border-outline-variant bg-surface-low text-on-surface hover:bg-surface-container'
                 }`}
               >
                 <LayoutThumb kind={opt.id} active={active} />
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold">{opt.title}</div>
-                  <div className="mt-0.5 text-xs leading-snug text-zinc-500 dark:text-pink-200/70">{opt.desc}</div>
+                  <div className="font-bold">{opt.title}</div>
+                  <div className="mt-0.5 text-xs leading-snug opacity-80">{opt.desc}</div>
                 </div>
               </button>
             );
           })}
         </div>
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="text-sm font-medium text-error">{error}</p>}
 
         <div className="flex gap-2 pt-1">
           <Button variant="ghost" className="flex-1" disabled={exporting} onClick={onClose}>
@@ -132,12 +132,12 @@ export function PdfExportDialog({
 }
 
 function LayoutThumb({ kind, active }: { kind: PdfLayout; active: boolean }) {
-  const stroke = active ? 'var(--color-accent)' : 'currentColor';
+  const stroke = active ? 'var(--color-primary)' : 'currentColor';
   return (
     <svg
       viewBox="0 0 40 52"
-      className={`h-13 w-10 shrink-0 rounded-md bg-white p-1 shadow-xs ring-1 dark:bg-[#261a24] ${
-        active ? 'ring-accent/50' : 'text-zinc-400 ring-pink-200/70 dark:text-zinc-500 dark:ring-pink-900/50'
+      className={`h-13 w-10 shrink-0 rounded-control-sm border bg-surface-card p-1 shadow-xs ${
+        active ? 'border-primary/50' : 'border-outline-variant text-on-surface-variant'
       }`}
       fill="none"
       aria-hidden

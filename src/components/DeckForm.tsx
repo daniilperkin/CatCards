@@ -21,7 +21,7 @@ export function DeckForm({
   const [color, setColor] = useState(initialColor);
   return (
     <form
-      className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50"
+      className="space-y-3 rounded-card border border-outline-variant bg-surface-card p-4 shadow-sm"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) onSubmit(name.trim(), color);
@@ -34,7 +34,7 @@ export function DeckForm({
         onChange={(e) => setName(e.target.value)}
         placeholder={t.deckName}
         aria-label={t.deckName}
-        className="h-12 w-full rounded-xl bg-pink-50/70 px-3 text-base outline-none focus:ring-2 focus:ring-accent dark:bg-[#191118]"
+        className="h-12 w-full rounded-control border border-outline-variant bg-surface-low px-3 text-base text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
       />
       <div className="flex items-center justify-between gap-1">
         {DECK_COLORS.map((c) => (
@@ -44,7 +44,7 @@ export function DeckForm({
             aria-label={c}
             aria-pressed={c === color}
             onClick={() => setColor(c)}
-            className={`size-8 shrink-0 rounded-full transition min-[420px]:size-9 ${c === color ? 'ring-2 ring-zinc-900 ring-offset-2 dark:ring-white dark:ring-offset-zinc-800' : ''}`}
+            className={`size-8 shrink-0 rounded-full transition min-[420px]:size-9 ${c === color ? 'ring-2 ring-on-surface ring-offset-2 ring-offset-surface-card' : ''}`}
             style={{ background: c }}
           />
         ))}

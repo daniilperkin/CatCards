@@ -6,16 +6,24 @@ import { createDeck, db } from '../lib/db';
 import { useI18n } from '../lib/i18n';
 import { href, navigate } from '../lib/router';
 import { deckStats } from '../lib/stats';
+import { useTheme } from '../lib/theme';
 import { useNow } from '../lib/useNow';
 
 export function Home() {
   const { t } = useI18n();
+  const { theme } = useTheme();
   const now = useNow();
   const decks = useLiveQuery(() => db.decks.orderBy('createdAt').toArray(), []);
   const cards = useLiveQuery(() => db.cards.toArray(), []);
   const [creating, setCreating] = useState(false);
 
+  const deckEntries = (decks ?? []).map((d) => ({
+    deck: d,
+    stats: deckStats(cards?.filter((c) => c.deckId === d.id) ?? [], now),
+  }));
   const totalDue = cards ? deckStats(cards, now).due : 0;
+  const dueDecksCount = deckEntries.filter((e) => e.stats.due > 0).length;
+  const isPink = theme === 'pink';
 
   return (
     <>
@@ -25,82 +33,179 @@ export function Home() {
           <a
             href={href({ name: 'settings' })}
             aria-label={t.settings}
-            className="grid size-10 place-items-center rounded-full hover:bg-pink-100/70 dark:hover:bg-pink-950/50"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-surface-low text-on-surface transition-transform duration-150 ease-out hover:bg-surface-high active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Icon.Settings className="size-5" />
+            <Icon.Settings className="size-5.5" />
           </a>
         }
       />
-      <main className="safe-bottom flex-1 space-y-4 px-4 pb-24">
-        <Button
-          variant="primary"
-          className="h-14 w-full text-base"
-          disabled={!totalDue}
-          onClick={() => navigate({ name: 'study', deckId: null, mode: 'due', shuffle: false, reverse: false })}
-        >
-          <Icon.Paw className="size-5" />
-          {totalDue ? `${t.studyAllDue} (${totalDue})` : t.nothingDue}
-        </Button>
-
-        <h2 className="pt-2 text-sm font-semibold tracking-wide text-zinc-500 uppercase">{t.decks}</h2>
-
-        {decks && decks.length === 0 && !creating && (
-          <div className="rounded-2xl border border-dashed border-pink-300 bg-white/60 p-6 text-center text-zinc-500 dark:border-pink-900/60 dark:bg-[#261a24]/60">
-            <CatMascot mood="curious" className="mb-2 size-28" />
-            <p>{t.noDecks}</p>
-          </div>
-        )}
-
-        <ul className="space-y-3">
-          {decks?.map((d) => {
-            const s = deckStats(cards?.filter((c) => c.deckId === d.id) ?? [], now);
-            return (
-              <li key={d.id}>
-                <a
-                  href={href({ name: 'deck', deckId: d.id })}
-                  className="block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 transition active:scale-[0.99] dark:bg-[#261a24] dark:ring-pink-900/50"
+      <main className="safe-bottom flex flex-1 flex-col gap-6 px-4 pt-4 pb-24">
+        {/* Hero Due Banner */}
+        <section aria-label={t.dueToday}>
+          {totalDue > 0 ? (
+            <div
+              className={`flex flex-col gap-4 rounded-card p-4 ${
+                isPink
+                  ? 'bg-secondary-container text-on-secondary-container shadow-sm'
+                  : 'border border-outline-variant bg-surface-card text-on-surface'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col gap-1">
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      isPink ? 'text-on-secondary-container/90' : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {t.dueToday}
+                  </span>
+                  <h2 className="text-[28px] leading-[34px] font-extrabold tracking-tight tabular-nums">
+                    {totalDue} {totalDue === 1 ? t.cardSingular : t.cards}
+                  </h2>
+                </div>
+                <div
+                  className={`flex shrink-0 items-center justify-center ${
+                    isPink
+                      ? 'size-11 rounded-full bg-surface-card text-primary'
+                      : 'size-10 rounded-control-md bg-surface-high text-on-surface-variant'
+                  }`}
+                  aria-hidden="true"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="size-3 shrink-0 rounded-full" style={{ background: d.color }} />
-                    <span className="min-w-0 flex-1 truncate font-semibold">{d.name}</span>
-                    {s.due > 0 && (
-                      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-sm font-medium text-accent-strong dark:text-accent">
-                        {s.due} {t.due}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-center gap-3 text-sm text-zinc-500">
-                    <span className="shrink-0">
-                      {s.total} {t.cards}
-                    </span>
-                    <ProgressBar value={s.progress} color={d.color} />
-                    <span className="shrink-0 tabular-nums">{Math.round(s.progress * 100)}%</span>
-                  </div>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                  <Icon.Paw className="size-5.5" />
+                </div>
+              </div>
 
-        {creating && (
-          <DeckForm
-            submitLabel={t.create}
-            onCancel={() => setCreating(false)}
-            onSubmit={async (name, color) => {
-              const id = await createDeck(name, color);
-              setCreating(false);
-              navigate({ name: 'deck', deckId: id });
-            }}
-          />
-        )}
+              <p className={`text-sm ${isPink ? 'text-on-secondary-container/90' : 'text-on-surface-variant'}`}>
+                {dueDecksCount === 1 ? t.decksWaitingSingular : `${dueDecksCount} ${t.decksWaitingPlural}`}
+              </p>
+
+              <Button
+                variant="primary"
+                className="w-full"
+                onClick={() => navigate({ name: 'study', deckId: null, mode: 'due', shuffle: false, reverse: false })}
+              >
+                <Icon.Play className="size-5" />
+                {t.studyAllDue}
+              </Button>
+            </div>
+          ) : (
+            <div
+              className={`flex items-center justify-center gap-2 rounded-card px-4 py-4 ${
+                isPink
+                  ? 'bg-secondary-container text-on-secondary-container'
+                  : 'border border-outline-variant bg-surface-card text-on-surface-variant'
+              }`}
+            >
+              <Icon.Paw className={`size-5 ${isPink ? '' : 'text-on-surface-variant'}`} />
+              <span className="text-sm font-bold">{t.nothingDue}</span>
+              <Icon.Celebrate className="size-5" />
+            </div>
+          )}
+        </section>
+
+        {/* Decks Section */}
+        <section aria-label={t.decks} className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{t.decks}</h2>
+            <span className="text-xs font-semibold text-on-surface-variant tabular-nums">
+              {deckEntries.length} {deckEntries.length === 1 ? t.deckSingular : t.decks}
+            </span>
+          </div>
+
+          {decks && decks.length === 0 && !creating && (
+            <article className="flex w-full flex-col items-center gap-4 rounded-card-xl border border-dashed border-outline-variant bg-surface-card p-8 text-center">
+              <CatMascot mood="curious" className="size-24" />
+              <div className="flex max-w-[260px] flex-col gap-1">
+                <h3 className="text-xl font-bold text-on-surface">{t.noDecksTitle}</h3>
+                <p className="text-sm text-on-surface-variant">{t.noDecksDesc}</p>
+              </div>
+              <div className="w-full pt-1">
+                <Button variant="primary" className="w-full" onClick={() => setCreating(true)}>
+                  <Icon.AddCircle className="size-5" />
+                  {t.createFirstDeck}
+                </Button>
+              </div>
+            </article>
+          )}
+
+          {deckEntries.length > 0 && (
+            <ul className="grid grid-cols-1 gap-2.5">
+              {deckEntries.map(({ deck: d, stats: s }) => {
+                const isDone = s.total > 0 && s.due === 0;
+                const pct = Math.round(s.progress * 100);
+                return (
+                  <li key={d.id}>
+                    <a
+                      href={href({ name: 'deck', deckId: d.id })}
+                      className="block w-full rounded-card border border-outline-variant bg-surface-card p-4 transition-colors duration-150 ease-out hover:border-primary hover:bg-surface-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`flex size-9 shrink-0 items-center justify-center rounded-control ${
+                              isDone ? 'bg-tertiary-container text-on-tertiary-container' : ''
+                            }`}
+                            style={isDone ? undefined : { backgroundColor: `${d.color}20`, color: d.color }}
+                            aria-hidden="true"
+                          >
+                            {isDone ? <Icon.CheckCircle className="size-5" /> : <Icon.Layers className="size-5" />}
+                          </span>
+                          <h3 className="truncate text-base font-bold text-on-surface">{d.name}</h3>
+                        </div>
+
+                        {s.due > 0 ? (
+                          <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-secondary-container px-2.5 py-0.5 text-xs font-semibold text-on-secondary-container tabular-nums">
+                            {s.due} {t.due}
+                          </span>
+                        ) : isDone ? (
+                          <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-tertiary-container px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-container">
+                            {t.done}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <ProgressBar
+                          value={s.progress}
+                          color={isDone ? 'var(--color-tertiary)' : d.color}
+                          className={isPink ? 'h-2' : 'h-1.5'}
+                        />
+                        <div className="flex items-center justify-between text-on-surface-variant">
+                          <span className="text-sm tabular-nums">
+                            {s.total} {s.total === 1 ? t.cardSingular : t.cards}
+                          </span>
+                          <span className="text-xs font-semibold tabular-nums">
+                            {pct}% {t.learned}
+                          </span>
+                        </div>
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {creating && (
+            <DeckForm
+              submitLabel={t.create}
+              onCancel={() => setCreating(false)}
+              onSubmit={async (name, color) => {
+                const id = await createDeck(name, color);
+                setCreating(false);
+                navigate({ name: 'deck', deckId: id });
+              }}
+            />
+          )}
+        </section>
       </main>
 
       {!creating && (
-        <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 mx-auto flex max-w-xl justify-end px-4">
+        <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl justify-end px-4 pb-2">
           <IconButton
             label={t.newDeck}
             onClick={() => setCreating(true)}
-            className="pointer-events-auto size-14 bg-accent text-white shadow-lg hover:bg-accent-strong dark:text-white dark:hover:bg-accent-strong"
+            className="pointer-events-auto size-14 bg-primary text-on-primary shadow-lg hover:bg-primary-container"
           >
             <Icon.Plus className="size-7" />
           </IconButton>

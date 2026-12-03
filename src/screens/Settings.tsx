@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Header, Icon } from '../components/ui';
+import { Header, Icon } from '../components/ui';
 import { importBackup, shareOrDownloadBackup } from '../lib/backup';
 import { type Lang, useI18n } from '../lib/i18n';
 import { href } from '../lib/router';
@@ -54,56 +54,102 @@ export function Settings() {
   return (
     <>
       <Header title={t.settings} backHref={href({ name: 'home' })} />
-      <main className="safe-bottom flex-1 space-y-4 px-4 pb-6">
-        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-          <h2 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{t.theme}</h2>
-          <div className="flex gap-1 rounded-xl bg-pink-50/80 p-1 dark:bg-[#191118]">
-            {themes.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={theme === item.id}
-                onClick={() => setTheme(item.id)}
-                className={`inline-flex min-h-11 flex-auto items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition ${
-                  theme === item.id ? 'bg-white shadow-sm dark:bg-[#352232]' : 'text-zinc-500'
-                }`}
-              >
-                {item.id === 'pink' && <Icon.Paw className="size-4 shrink-0 text-accent" />}
-                {item.label}
-              </button>
-            ))}
+      <main className="safe-bottom flex flex-1 flex-col gap-6 px-4 pt-4 pb-8">
+        {/* DESIGN */}
+        <section aria-label={t.theme} className="flex flex-col gap-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{t.theme}</h2>
+          <div className="grid grid-cols-3 gap-2">
+            {themes.map((item) => {
+              const active = theme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTheme(item.id)}
+                  className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-card p-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    active
+                      ? 'border-2 border-primary bg-secondary-container text-on-secondary-container'
+                      : 'border border-outline-variant bg-surface-card text-on-surface hover:bg-surface-low'
+                  }`}
+                >
+                  {item.id === 'pink' && <Icon.Paw className="size-5.5" />}
+                  {item.id === 'light' && <Icon.Sun className="size-5.5" />}
+                  {item.id === 'dark' && <Icon.Moon className="size-5.5" />}
+                  <span className="text-center text-xs font-semibold">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-          <h2 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{t.language}</h2>
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-pink-50/80 p-1 dark:bg-[#191118]">
-            {(Object.keys(LANG_LABELS) as Lang[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={lang === l}
-                onClick={() => setLang(l)}
-                className={`min-h-11 rounded-lg font-medium transition ${lang === l ? 'bg-white shadow-sm dark:bg-[#352232]' : 'text-zinc-500'}`}
-              >
-                {LANG_LABELS[l]}
-              </button>
-            ))}
+        {/* SPRACHE */}
+        <section aria-label={t.language} className="flex flex-col gap-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{t.language}</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(LANG_LABELS) as Lang[]).map((l) => {
+              const active = lang === l;
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLang(l)}
+                  className={`flex min-h-12 items-center justify-center gap-1.5 rounded-card px-4 py-2 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    active
+                      ? 'border-2 border-primary bg-secondary-container text-on-secondary-container'
+                      : 'border border-outline-variant bg-surface-card text-on-surface hover:bg-surface-low'
+                  }`}
+                >
+                  {active && <Icon.Check className="size-4.5" />}
+                  <span>{LANG_LABELS[l]}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-          <h2 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{t.backup}</h2>
-          <p className="text-sm text-zinc-500">{t.backupHint}</p>
-          <Button variant="primary" className="w-full" disabled={busy} onClick={doExport}>
-            {t.exportBackup}
-          </Button>
-          <Button className="w-full" disabled={busy} onClick={() => mergeRef.current?.click()}>
-            {t.importMerge}
-          </Button>
-          <Button variant="danger" className="w-full" disabled={busy} onClick={() => replaceRef.current?.click()}>
-            {t.importReplace}
-          </Button>
+        {/* SICHERUNG */}
+        <section aria-label={t.backup} className="flex flex-col gap-2">
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{t.backup}</h2>
+          <p className="px-1 text-sm text-on-surface-variant">{t.backupHint}</p>
+
+          <ul className="divide-y divide-outline-variant overflow-hidden rounded-card border border-outline-variant bg-surface-card">
+            <li>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={doExport}
+                className="flex min-h-12 w-full items-center gap-4 px-4 py-3 text-left transition-colors duration-150 hover:bg-surface-low disabled:opacity-40"
+              >
+                <Icon.Download className="size-5 shrink-0 text-primary" />
+                <span className="text-sm text-on-surface">{t.exportBackup}</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => mergeRef.current?.click()}
+                className="flex min-h-12 w-full items-center gap-4 px-4 py-3 text-left transition-colors duration-150 hover:bg-surface-low disabled:opacity-40"
+              >
+                <Icon.Merge className="size-5 shrink-0 text-primary" />
+                <span className="text-sm text-on-surface">{t.importMerge}</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => replaceRef.current?.click()}
+                className="flex min-h-12 w-full items-center gap-4 px-4 py-3 text-left transition-colors duration-150 hover:bg-error-container/40 disabled:opacity-40"
+              >
+                <Icon.Warning className="size-5 shrink-0 text-error" />
+                <span className="text-sm text-error">{t.importReplace}</span>
+              </button>
+            </li>
+          </ul>
+
           <input
             ref={mergeRef}
             type="file"
@@ -118,18 +164,37 @@ export function Settings() {
             hidden
             onChange={(e) => doImport(e, 'replace')}
           />
-          {msg && <p className="text-sm">{msg}</p>}
+          {msg && (
+            <p className="rounded-control border border-outline-variant bg-surface-low px-3 py-2 text-sm text-on-surface">
+              {msg}
+            </p>
+          )}
         </section>
 
+        {/* SPEICHER */}
         {persisted !== null && (
-          <section className="rounded-2xl bg-white p-4 text-sm shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-            <h2 className="mb-1 font-semibold tracking-wide text-zinc-500 uppercase">{t.storage}</h2>
-            <p className={persisted ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>
-              {persisted ? t.persisted : t.notPersisted}
-            </p>
+          <section aria-label={t.storage} className="flex flex-col gap-2">
+            <h2 className="px-1 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{t.storage}</h2>
+            <div
+              className={`flex items-start gap-2.5 rounded-card border p-4 ${
+                persisted
+                  ? 'border-tertiary/30 bg-tertiary-container/40 text-on-tertiary-container'
+                  : 'border-outline-variant bg-surface-low text-on-surface-variant'
+              }`}
+            >
+              {persisted ? (
+                <Icon.CheckCircle className="mt-0.5 size-5 shrink-0" />
+              ) : (
+                <Icon.Info className="mt-0.5 size-5 shrink-0" />
+              )}
+              <p className="text-sm">{persisted ? t.persisted : t.notPersisted}</p>
+            </div>
           </section>
         )}
-        <p className="text-center text-xs text-zinc-400">CatCards v{__APP_VERSION__}</p>
+
+        <footer className="pt-2 text-center">
+          <span className="font-mono text-xs text-on-surface-variant">CatCards v{__APP_VERSION__}</span>
+        </footer>
       </main>
     </>
   );

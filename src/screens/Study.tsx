@@ -80,7 +80,7 @@ export function Study({ route }: { route: StudyRoute }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') cardRef.current?.fling('know');
       else if (e.key === 'ArrowLeft') cardRef.current?.fling('dontKnow');
-      else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) onUndo();
+      else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) void onUndo();
       else if (e.key === ' ' && document.activeElement === document.body) {
         e.preventDefault();
         cardRef.current?.flip();
@@ -122,10 +122,10 @@ export function Study({ route }: { route: StudyRoute }) {
   if (session.total === 0) {
     return (
       <>
-        <Header title={title} backHref={backHref} />
-        <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-zinc-500">
-          <CatMascot mood="curious" className="size-28" />
-          <p>{t.noCardsToStudy}</p>
+        <Header title={title} backHref={backHref} centerTitle />
+        <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-on-surface-variant">
+          <CatMascot mood="curious" className="size-24" />
+          <p className="text-sm">{t.noCardsToStudy}</p>
         </main>
       </>
     );
@@ -136,23 +136,24 @@ export function Study({ route }: { route: StudyRoute }) {
     const repeated = session.missed.length;
     return (
       <>
-        <Header title={title} backHref={backHref} />
+        <Header title={title} backHref={backHref} centerTitle />
         <main className="safe-bottom flex flex-1 flex-col items-center justify-center gap-5 p-6 text-center">
-          <CatMascot mood="cheer" className="size-32" />
-          <h2 className="text-3xl font-bold">{t.sessionDone}</h2>
+          <CatMascot mood="cheer" className="size-28" />
+          <h2 className="text-3xl font-extrabold text-on-surface">{t.sessionDone}</h2>
           <div className="grid w-full max-w-xs grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-emerald-500/10 p-4">
-              <div className="text-3xl font-bold text-emerald-600 tabular-nums dark:text-emerald-400">{known}</div>
-              <div className="text-sm text-zinc-500">{t.knownFirstTry}</div>
+            <div className="rounded-card bg-tertiary-container p-4 text-on-tertiary-container">
+              <div className="text-3xl font-extrabold tabular-nums">{known}</div>
+              <div className="text-xs font-semibold opacity-85">{t.knownFirstTry}</div>
             </div>
-            <div className="rounded-2xl bg-red-500/10 p-4">
-              <div className="text-3xl font-bold text-red-600 tabular-nums dark:text-red-400">{repeated}</div>
-              <div className="text-sm text-zinc-500">{t.neededRepeat}</div>
+            <div className="rounded-card bg-error-container p-4 text-on-error-container">
+              <div className="text-3xl font-extrabold tabular-nums">{repeated}</div>
+              <div className="text-xs font-semibold opacity-85">{t.neededRepeat}</div>
             </div>
           </div>
           <div className="flex w-full max-w-xs flex-col gap-2">
             {repeated > 0 && (
               <Button
+                variant="secondary"
                 onClick={() => {
                   if (route.mode === 'unknown') setRunId((r) => r + 1);
                   else
@@ -168,10 +169,12 @@ export function Study({ route }: { route: StudyRoute }) {
                 {t.studyUnknown}
               </Button>
             )}
-            <Button onClick={() => setRunId((r) => r + 1)}>{t.again}</Button>
+            <Button variant="secondary" onClick={() => setRunId((r) => r + 1)}>
+              {t.again}
+            </Button>
             <a
               href={backHref}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-4 font-medium text-white"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 text-sm font-bold text-on-primary shadow-sm transition-transform duration-150 ease-out hover:bg-primary-container active:scale-95"
             >
               {t.finish}
             </a>
@@ -186,28 +189,25 @@ export function Study({ route }: { route: StudyRoute }) {
   const nextId = session.queue.find((id) => id !== currentId);
   const next = nextId ? cards.get(nextId) : undefined;
   const doneCount = session.total - new Set(session.queue).size;
+  const currentNum = Math.min(doneCount + 1, session.total);
 
   return (
     <>
       <Header
         title={title}
+        subtitle={`${t.cardLabel} ${currentNum} ${t.ofLabel} ${session.total} · ${session.queue.length} ${t.left}`}
         backHref={backHref}
+        centerTitle
         right={
-          <>
-            <span className="pr-1 text-sm text-zinc-500 tabular-nums">
-              {Math.min(doneCount + 1, session.total)}/{session.total} · {session.queue.length} {t.left}
-            </span>
-            {current && (
-              <IconButton label={t.editCard} onClick={() => setEditingCard(current)}>
-                <Icon.Pencil className="size-5" />
-              </IconButton>
-            )}
-          </>
+          current && (
+            <IconButton label={t.editCard} onClick={() => setEditingCard(current)}>
+              <Icon.Pencil className="size-5" />
+            </IconButton>
+          )
         }
+        bottom={<ProgressBar value={doneCount / session.total} className="h-1.5" />}
       />
-      <div className="px-4">
-        <ProgressBar value={doneCount / session.total} />
-      </div>
+
       <main className="safe-bottom flex min-h-0 flex-1 flex-col gap-4 overflow-hidden px-4 pt-4">
         <div className="relative min-h-0 flex-1">
           {next && <CardPreview key={`next-${next.id}`} card={next} reverse={route.reverse} />}
@@ -221,26 +221,27 @@ export function Study({ route }: { route: StudyRoute }) {
             />
           )}
         </div>
+
         <div className="flex items-center justify-center gap-6 pb-1">
           <IconButton
             label={t.dontKnow}
             onClick={() => cardRef.current?.fling('dontKnow')}
-            className="size-16 bg-white text-red-500 shadow-md ring-1 ring-zinc-200 hover:bg-red-50 dark:bg-zinc-800 dark:text-red-400 dark:ring-zinc-700"
+            className="size-16 bg-error-container text-on-error-container shadow-sm hover:opacity-90"
           >
             <Icon.X className="size-8" />
           </IconButton>
           <IconButton
             label={t.undo}
-            onClick={onUndo}
+            onClick={() => void onUndo()}
             disabled={session.history.length === 0}
-            className="disabled:opacity-30"
+            className="size-12 border border-outline-variant bg-surface-low text-on-surface hover:bg-surface-high"
           >
-            <Icon.Undo className="size-6" />
+            <Icon.Undo className="size-5.5" />
           </IconButton>
           <IconButton
             label={t.know}
             onClick={() => cardRef.current?.fling('know')}
-            className="size-16 bg-white text-emerald-500 shadow-md ring-1 ring-zinc-200 hover:bg-emerald-50 dark:bg-zinc-800 dark:text-emerald-400 dark:ring-zinc-700"
+            className="size-16 bg-tertiary-container text-on-tertiary-container shadow-sm hover:opacity-90"
           >
             <Icon.Check className="size-8" />
           </IconButton>

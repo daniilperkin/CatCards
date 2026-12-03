@@ -108,8 +108,8 @@ export const SwipeCard = forwardRef<SwipeCardHandle, { card: Card; reverse: bool
 
     const w = el.current?.offsetWidth ?? 400;
     const ratio = Math.max(-1, Math.min(1, dx / (w * THRESHOLD)));
-    const frontSide = { text: card.frontText, imageId: card.frontImageId };
-    const backSide = { text: card.backText, imageId: card.backImageId };
+    const frontSide = { label: t.front, text: card.frontText, imageId: card.frontImageId };
+    const backSide = { label: t.backSide, text: card.backText, imageId: card.backImageId };
     const [a, b] = reverse ? [backSide, frontSide] : [frontSide, backSide];
 
     return (
@@ -136,18 +136,18 @@ export const SwipeCard = forwardRef<SwipeCardHandle, { card: Card; reverse: bool
         }}
       >
         <div className={`flip-inner ${flipped ? 'is-flipped' : ''}`}>
-          <Face side={a} hint={t.tapToFlip} active={!flipped} />
-          <Face side={b} back active={flipped} />
+          <Face side={a} hint={t.tapToFlip} flipLabel={t.flip} active={!flipped} />
+          <Face side={b} back flipLabel={t.flip} active={flipped} />
         </div>
         {/* swipe feedback */}
         <div
-          className="pointer-events-none absolute top-6 left-6 -rotate-12 rounded-xl border-4 border-emerald-500 bg-white/80 px-3 py-1 text-2xl font-extrabold text-emerald-500 dark:bg-zinc-900/80"
+          className="pointer-events-none absolute top-6 left-6 -rotate-12 rounded-control border-4 border-tertiary bg-surface-card/90 px-3 py-1 text-2xl font-extrabold text-tertiary"
           style={{ opacity: Math.max(0, ratio) }}
         >
           {t.know}
         </div>
         <div
-          className="pointer-events-none absolute top-6 right-6 rotate-12 rounded-xl border-4 border-red-500 bg-white/80 px-3 py-1 text-2xl font-extrabold text-red-500 dark:bg-zinc-900/80"
+          className="pointer-events-none absolute top-6 right-6 rotate-12 rounded-control border-4 border-error bg-surface-card/90 px-3 py-1 text-2xl font-extrabold text-error"
           style={{ opacity: Math.max(0, -ratio) }}
         >
           {t.dontKnow}
@@ -159,9 +159,10 @@ export const SwipeCard = forwardRef<SwipeCardHandle, { card: Card; reverse: bool
 
 /** Static, non-interactive preview of the next card (shown under the swiping card). */
 export function CardPreview({ card, reverse }: { card: Card; reverse: boolean }) {
+  const { t } = useI18n();
   const side = reverse
-    ? { text: card.backText, imageId: card.backImageId }
-    : { text: card.frontText, imageId: card.frontImageId };
+    ? { label: t.backSide, text: card.backText, imageId: card.backImageId }
+    : { label: t.front, text: card.frontText, imageId: card.frontImageId };
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 scale-[0.95] opacity-70">
       <Face side={side} />
@@ -174,42 +175,57 @@ function Face({
   back = false,
   active = true,
   hint,
+  flipLabel,
 }: {
-  side: { text: string; imageId: string | null };
+  side: { label: string; text: string; imageId: string | null };
   back?: boolean;
   active?: boolean;
   hint?: string;
+  flipLabel?: string;
 }) {
   const url = useImageUrl(side.imageId);
   const textOnly = !url;
   return (
     <div
-      className={`flip-face flex flex-col overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-pink-200/90 dark:bg-[#261a24] dark:ring-pink-900/50 ${back ? 'flip-back' : ''} ${active ? '' : 'pointer-events-none'}`}
+      className={`flip-face flex flex-col justify-between overflow-hidden rounded-card-xl border border-outline-variant bg-surface-card p-5 shadow-sm ${back ? 'flip-back' : ''} ${active ? '' : 'pointer-events-none'}`}
     >
-      <Icon.Paw className="pointer-events-none absolute right-4 bottom-4 size-12 rotate-12 text-pink-300/25 dark:text-pink-400/10" />
-      {url && (
-        <div className="min-h-0 flex-1 bg-pink-50/50 dark:bg-[#191118]">
-          <img src={url} alt="" draggable={false} className="h-full w-full object-contain" />
-        </div>
-      )}
-      {side.text && (
-        <div
-          className={`overflow-y-auto p-5 break-words whitespace-pre-wrap ${
-            textOnly
-              ? 'flex flex-1 items-center justify-center text-center text-2xl font-semibold'
-              : 'max-h-[45%] text-lg'
-          }`}
-        >
-          {textOnly ? <div className="max-h-full">{side.text}</div> : side.text}
-        </div>
-      )}
-      {!url && !side.text && <div className="flex-1" />}
-      {hint && (
-        <div className="flex items-center justify-center gap-1.5 pb-3 text-center text-xs text-pink-400 dark:text-pink-300/60">
-          <Icon.Paw className="size-3.5" />
-          <span>{hint}</span>
-        </div>
-      )}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{side.label}</span>
+        {flipLabel && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-surface-low px-2.5 py-1 text-xs font-semibold text-primary">
+            <Icon.Flip className="size-3.5" />
+            {flipLabel}
+          </span>
+        )}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto py-3">
+        {url && (
+          <div className="min-h-0 w-full flex-1 overflow-hidden rounded-control bg-surface-low">
+            <img src={url} alt="" draggable={false} className="h-full w-full object-contain" />
+          </div>
+        )}
+        {side.text && (
+          <div
+            className={`w-full break-words whitespace-pre-wrap text-center text-on-surface ${
+              textOnly
+                ? 'flex items-center justify-center text-[26px] leading-[32px] font-extrabold sm:text-[28px] sm:leading-[34px]'
+                : 'max-h-[45%] overflow-y-auto text-lg font-semibold'
+            }`}
+          >
+            {side.text}
+          </div>
+        )}
+      </div>
+
+      <div className="flex min-h-5 items-center justify-center">
+        {hint && (
+          <div className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-on-surface-variant">
+            <Icon.Paw className="size-3.5 text-primary/70" />
+            <span>{hint}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

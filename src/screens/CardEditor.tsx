@@ -93,7 +93,7 @@ export function CardEditor({ deckId, cardId, onDone }: { deckId: string; cardId:
           cardId && (
             <IconButton
               label={t.delete}
-              className="text-red-600 dark:text-red-400"
+              className="bg-error-container/60 text-error hover:bg-error-container"
               onClick={async () => {
                 if (confirm(t.confirmDeleteCard)) {
                   await deleteCard(cardId);
@@ -107,15 +107,17 @@ export function CardEditor({ deckId, cardId, onDone }: { deckId: string; cardId:
           )
         }
       />
-      <main key={formKey} className="safe-bottom flex-1 space-y-4 px-4 pb-6">
+      <main key={formKey} className="safe-bottom flex-1 space-y-4 px-4 pt-4 pb-6">
         {decks && decks.length > 1 && (
-          <label className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-            <span className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{t.deckLabel}</span>
+          <label className="flex items-center justify-between gap-3 rounded-card border border-outline-variant bg-surface-card px-4 py-3">
+            <span className="text-xs font-semibold tracking-wider text-on-surface-variant uppercase">
+              {t.deckLabel}
+            </span>
             <select
               value={targetDeckId}
               onChange={(e) => setTargetDeckId(e.target.value)}
               aria-label={t.deckLabel}
-              className="min-w-0 rounded-xl bg-pink-50/70 px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-accent dark:bg-[#191118]"
+              className="min-w-0 rounded-control border border-outline-variant bg-surface-low px-3 py-2 text-sm font-semibold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
             >
               {decks.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -146,7 +148,7 @@ export function CardEditor({ deckId, cardId, onDone }: { deckId: string; cardId:
           }}
           rows={6}
         />
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="text-sm font-medium text-error">{error}</p>}
         <div className="flex gap-2">
           {!cardId && !onDone && (
             <Button className="flex-1" disabled={saving} onClick={() => save(true)}>
@@ -227,17 +229,13 @@ function SideEditor({
   };
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-pink-200/80 dark:bg-[#261a24] dark:ring-pink-900/50">
-      <h2 className="text-sm font-semibold tracking-wide text-zinc-500 uppercase">{title}</h2>
+    <section className="space-y-3 rounded-card border border-outline-variant bg-surface-card p-4">
+      <h2 className="text-xs font-semibold tracking-wider text-on-surface-variant uppercase">{title}</h2>
       {url ? (
-        <div className="relative overflow-hidden rounded-xl bg-pink-50/60 dark:bg-[#191118]">
+        <div className="relative overflow-hidden rounded-control bg-surface-low">
           <img src={url} alt="" className="max-h-80 w-full object-contain" />
           <div className="absolute top-2 right-2 flex gap-1.5">
-            <IconButton
-              label={t.cropPhoto}
-              onClick={openCrop}
-              className="bg-black/55 text-white hover:bg-black/75 dark:text-white"
-            >
+            <IconButton label={t.cropPhoto} onClick={openCrop} className="bg-black/60 text-white hover:bg-black/80">
               <Icon.Crop className="size-5" />
             </IconButton>
             <IconButton
@@ -246,7 +244,7 @@ function SideEditor({
                 setOriginalPick(null);
                 onChange({ ...state, image: null });
               }}
-              className="bg-black/55 text-white hover:bg-black/75 dark:text-white"
+              className="bg-black/60 text-white hover:bg-black/80"
             >
               <Icon.X className="size-5" />
             </IconButton>
@@ -289,7 +287,7 @@ function SideEditor({
         placeholder={placeholder}
         aria-label={`${title} ${t.text}`}
         rows={rows}
-        className="w-full resize-y rounded-xl bg-pink-50/70 p-3 text-base outline-none focus:ring-2 focus:ring-accent dark:bg-[#191118]"
+        className="w-full resize-y rounded-control border border-outline-variant bg-surface-low p-3 text-base text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
       />
     </section>
   );

@@ -23,7 +23,7 @@ export interface SrsState {
   reps: number;
   lapses: number;
   /** Result of the most recent answer, if any. */
-  last: 'know' | 'dontKnow' | null;
+  last: 'know' | 'dontKnow' | 'again' | 'hard' | 'good' | 'easy' | null;
 }
 
 export type Grade = 'know' | 'dontKnow';
@@ -81,4 +81,4 @@ export function review(s: SrsState, grade: Grade, now: number): SrsState {
 export const isDue = (s: SrsState, now: number) => s.due <= now;
 export const isNew = (s: SrsState) => s.reps === 0;
 export const isMastered = (s: SrsState) => s.interval >= MASTERED_DAYS;
-export const isUnknown = (s: SrsState) => s.last === 'dontKnow';
+export const isUnknown = (s: SrsState) => s.last === 'dontKnow' || s.last === 'again';

@@ -19,7 +19,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle('theme-pink', theme === 'pink');
     root.classList.toggle('dark', theme === 'dark');
-    const color = theme === 'dark' ? '#191118' : theme === 'pink' ? '#fff0f6' : '#fafafa';
+    const color = theme === 'dark' ? '#11131B' : theme === 'pink' ? '#FFF8F8' : '#FAF8FF';
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       meta.content = color;
     }
