@@ -16,7 +16,7 @@ export function DeckView({ deckId }: { deckId: string }) {
   const now = useNow();
   const deck = useLiveQuery(() => db.decks.get(deckId), [deckId]);
   const cards = useLiveQuery(() => db.cards.where('deckId').equals(deckId).sortBy('createdAt'), [deckId]);
-  const [mode, setMode] = useState<StudyMode>('due');
+  const [mode, setMode] = useState<StudyMode | null>(null);
   const [shuffle, setShuffle] = useState(false);
   const [reverse, setReverse] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -31,7 +31,8 @@ export function DeckView({ deckId }: { deckId: string }) {
   if (!deck || !cards) return null;
 
   const s = deckStats(cards, now);
-  const studyCount = selectCards(cards, mode, now).length;
+  const activeMode: StudyMode = mode ?? (s.due > 0 || s.total === 0 ? 'due' : 'all');
+  const studyCount = selectCards(cards, activeMode, now).length;
   const q = query.trim().toLowerCase();
   const visibleCards = q
     ? cards.filter((c) => c.frontText.toLowerCase().includes(q) || c.backText.toLowerCase().includes(q))
@@ -123,7 +124,7 @@ export function DeckView({ deckId }: { deckId: string }) {
           <div className="grid grid-cols-3 text-center">
             <Stat value={s.total} label={t.cards} />
             <Stat value={s.due} label={t.due} />
-            <Stat value={s.mastered} label={t.mastered} />
+            <Stat value={s.known} label={t.known} />
           </div>
 
           <div className="grid grid-cols-3 gap-1 rounded-control bg-surface-container p-1">
@@ -131,10 +132,10 @@ export function DeckView({ deckId }: { deckId: string }) {
               <button
                 key={m.id}
                 type="button"
-                aria-pressed={mode === m.id}
+                aria-pressed={activeMode === m.id}
                 onClick={() => setMode(m.id)}
                 className={`min-h-11 rounded-control-sm px-1 text-sm leading-tight font-semibold transition ${
-                  mode === m.id ? 'bg-surface-card text-on-surface shadow-sm' : 'text-on-surface-variant'
+                  activeMode === m.id ? 'bg-surface-card text-on-surface shadow-sm' : 'text-on-surface-variant'
                 }`}
               >
                 {m.label}
@@ -148,7 +149,7 @@ export function DeckView({ deckId }: { deckId: string }) {
             variant="primary"
             className="h-12 w-full"
             disabled={!studyCount}
-            onClick={() => navigate({ name: 'study', deckId, mode, shuffle, reverse })}
+            onClick={() => navigate({ name: 'study', deckId, mode: activeMode, shuffle, reverse })}
           >
             <Icon.Play className="size-5" />
             {studyCount ? `${t.start} (${studyCount})` : t.noCardsToStudy}

@@ -1,11 +1,12 @@
 import type { Card } from './db';
 import type { StudyMode } from './router';
-import { isDue, isMastered, isNew, isUnknown } from './srs';
+import { isDue, isKnown, isMastered, isNew, isUnknown } from './srs';
 
 export interface DeckStats {
   total: number;
   due: number;
   fresh: number;
+  known: number;
   mastered: number;
   unknown: number;
   progress: number;
@@ -14,15 +15,25 @@ export interface DeckStats {
 export function deckStats(cards: Card[], now = Date.now()): DeckStats {
   let due = 0;
   let fresh = 0;
+  let known = 0;
   let mastered = 0;
   let unknown = 0;
   for (const c of cards) {
     if (isDue(c.srs, now)) due++;
     if (isNew(c.srs)) fresh++;
+    if (isKnown(c.srs)) known++;
     if (isMastered(c.srs)) mastered++;
     if (isUnknown(c.srs)) unknown++;
   }
-  return { total: cards.length, due, fresh, mastered, unknown, progress: cards.length ? mastered / cards.length : 0 };
+  return {
+    total: cards.length,
+    due,
+    fresh,
+    known,
+    mastered,
+    unknown,
+    progress: cards.length ? mastered / cards.length : 0,
+  };
 }
 
 /** Cards for a study mode, in default order (most overdue first; new cards last). */

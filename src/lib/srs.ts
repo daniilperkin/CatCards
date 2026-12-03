@@ -81,4 +81,6 @@ export function review(s: SrsState, grade: Grade, now: number): SrsState {
 export const isDue = (s: SrsState, now: number) => s.due <= now;
 export const isNew = (s: SrsState) => s.reps === 0;
 export const isMastered = (s: SrsState) => s.interval >= MASTERED_DAYS;
+export const isKnown = (s: SrsState) =>
+  s.last === 'know' || s.last === 'good' || s.last === 'easy' || s.last === 'hard';
 export const isUnknown = (s: SrsState) => s.last === 'dontKnow' || s.last === 'again';

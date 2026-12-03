@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAY, isMastered, isUnknown, MINUTE, newSrs, review } from './srs';
+import { DAY, isKnown, isMastered, isUnknown, MINUTE, newSrs, review } from './srs';
 
 const NOW = 1_700_000_000_000;
 
@@ -43,6 +43,15 @@ describe('srs', () => {
     expect(s.lapses).toBe(1);
     expect(s.last).toBe('dontKnow');
     expect(isUnknown(s)).toBe(true);
+  });
+
+  it('isKnown reflects latest answer immediately', () => {
+    const s0 = newSrs();
+    expect(isKnown(s0)).toBe(false);
+    const s1 = review(s0, 'know', NOW);
+    expect(isKnown(s1)).toBe(true);
+    const s2 = review(s1, 'dontKnow', NOW);
+    expect(isKnown(s2)).toBe(false);
   });
 
   it('isUnknown handles legacy/4-grade again', () => {
